@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GiftedMind — образовательный ресурс по выявлению одарённости | Минин Д.Н.</title>
+  <style>
+    :root{
+      --bg:#0f172a;
+      --bg-soft:#111c33;
+      --card:#ffffff;
+      --ink:#182033;
+      --muted:#667085;
+      --line:#e7eaf1;
+      --brand:#5b7cfa;
+      --brand-2:#8b5cf6;
+      --brand-3:#06b6d4;
+      --warm:#f59e0b;
+      --green:#10b981;
+      --red:#ef4444;
+      --shadow:0 24px 70px rgba(15, 23, 42, .16);
+      --radius:24px;
+      --radius-sm:16px;
+      --max:1180px;
+    }
+
+    *{box-sizing:border-box;}
+    html{scroll-behavior:smooth;}
+    body{
+      margin:0;
+      font-family:Inter,Segoe UI,Arial,sans-serif;
+      color:var(--ink);
+      background:linear-gradient(180deg,#f7f9ff 0%,#eef4ff 42%,#ffffff 100%);
+      line-height:1.55;
+    }
+    a{color:inherit;text-decoration:none;}
+    button,input,textarea,select{font-family:inherit;}
+    .container{width:min(var(--max),calc(100% - 36px));margin:0 auto;}
+    .pill{
+      display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border-radius:999px;
+      background:rgba(91,124,250,.12);color:#3551d8;font-size:13px;font-weight:700;letter-spacing:.02em;
+    }
+    .pill.dark{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.14);}
+    .btn{
+      border:0;border-radius:14px;padding:13px 18px;font-weight:800;cursor:pointer;
+      background:var(--brand);color:#fff;box-shadow:0 12px 30px rgba(91,124,250,.25);
+      transition:.2s transform,.2s box-shadow,.2s background;
+    }
+    .btn:hover{transform:translateY(-1px);box-shadow:0 16px 38px rgba(91,124,250,.35);}
+    .btn.secondary{background:#fff;color:#263050;border:1px solid var(--line);box-shadow:0 10px 24px rgba(15,23,42,.08);}
+    .btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.25);box-shadow:none;}
+    .btn.small{padding:9px 12px;border-radius:12px;font-size:13px;}
+    .muted{color:var(--muted);}
+    .accent{color:var(--brand);}
+    .section{padding:82px 0;}
+    .section.compact{padding:52px 0;}
+    .section-title{max-width:850px;margin-bottom:34px;}
+    .section-title h2{font-size:clamp(30px,4vw,48px);line-height:1.07;margin:14px 0 14px;letter-spacing:-.04em;}
+    .section-title p{font-size:18px;color:var(--muted);margin:0;}
+
+    header{
+      position:sticky;top:0;z-index:100;background:rgba(247,249,255,.82);backdrop-filter:blur(16px);
+      border-bottom:1px solid rgba(231,234,241,.75);
+    }
+    .nav{height:76px;display:flex;align-items:center;justify-content:space-between;gap:16px;}
+    .logo{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:-.03em;}
+    .logo-mark{
+      width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--brand),var(--brand-2));
+      display:grid;place-items:center;color:#fff;box-shadow:0 16px 38px rgba(91,124,250,.28);font-weight:950;
+    }
+    .menu{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;}
+    .menu a{padding:10px 12px;border-radius:12px;color:#344054;font-size:14px;font-weight:800;}
+    .menu a:hover,.menu a.active{background:#fff;color:var(--brand);box-shadow:0 8px 20px rgba(15,23,42,.06);}
+
+    .hero{
+      overflow:hidden;position:relative;background:
+      radial-gradient(circle at 15% 18%,rgba(91,124,250,.28),transparent 32%),
+      radial-gradient(circle at 80% 8%,rgba(6,182,212,.21),transparent 28%),
+      linear-gradient(135deg,#101a33 0%,#16264a 50%,#222055 100%);
+      color:#fff;padding:84px 0 70px;
+    }
+    .hero:after{
+      content:"";position:absolute;inset:auto -8% -18% -8%;height:260px;background:rgba(255,255,255,.05);
+      transform:rotate(-4deg);border-radius:50%;filter:blur(1px);
+    }
+    .hero-grid{position:relative;z-index:2;display:grid;grid-template-columns:1.07fr .93fr;gap:42px;align-items:center;}
+    .hero h1{font-size:clamp(42px,7vw,76px);line-height:.96;margin:18px 0 20px;letter-spacing:-.07em;}
+    .hero p.lead{font-size:20px;color:rgba(255,255,255,.78);max-width:720px;margin:0 0 28px;}
+    .hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px;}
+    .hero-card{
+      background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(16px);
+      border-radius:32px;padding:24px;box-shadow:0 30px 90px rgba(0,0,0,.25);
+    }
+    .hero-card-top{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+    .metric{border-radius:22px;padding:18px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12);}
+    .metric b{display:block;font-size:34px;line-height:1;margin-bottom:7px;}
+    .metric span{font-size:13px;color:rgba(255,255,255,.72);font-weight:700;}
+    .diagnostic-preview{background:#fff;border-radius:26px;padding:22px;color:var(--ink);}
+    .bars{display:grid;gap:12px;margin-top:16px;}
+    .bar{height:12px;border-radius:999px;background:#edf1ff;overflow:hidden;}
+    .bar span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--brand),var(--brand-3));}
+
+    .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+    .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:0 14px 40px rgba(15,23,42,.07);}
+    .card h3{margin:0 0 10px;font-size:22px;letter-spacing:-.02em;}
+    .card p{margin:0;color:var(--muted);}
+    .icon{
+      width:52px;height:52px;border-radius:18px;display:grid;place-items:center;margin-bottom:18px;
+      background:linear-gradient(135deg,rgba(91,124,250,.16),rgba(6,182,212,.16));font-size:24px;
+    }
+
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 26px;}
+    .tab-btn{
+      border:1px solid var(--line);background:#fff;color:#344054;padding:12px 16px;border-radius:14px;font-weight:850;cursor:pointer;
+      box-shadow:0 8px 22px rgba(15,23,42,.04);
+    }
+    .tab-btn.active{background:var(--brand);color:#fff;border-color:var(--brand);}
+    .tab-panel{display:none;}
+    .tab-panel.active{display:block;animation:fade .25s ease;}
+    @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+    .method-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;}
+    .method{
+      background:#fff;border:1px solid var(--line);border-radius:24px;padding:22px;position:relative;overflow:hidden;
+    }
+    .method:before{content:"";position:absolute;top:0;left:0;width:6px;height:100%;background:linear-gradient(var(--brand),var(--brand-3));}
+    .method h3{margin:0 0 8px;font-size:21px;}
+    .method ul{margin:14px 0 0;padding-left:19px;color:#475467;}
+    .method li{margin:6px 0;}
+    .badge-row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;}
+    .badge{font-size:12px;font-weight:800;border-radius:999px;padding:6px 10px;background:#f1f5ff;color:#3954db;border:1px solid #dbe4ff;}
+    .badge.green{background:#ecfdf5;color:#047857;border-color:#c8f5df;}
+    .badge.yellow{background:#fffbeb;color:#b45309;border-color:#fde68a;}
+    .badge.red{background:#fff1f2;color:#be123c;border-color:#fecdd3;}
+
+    .test-wrap{display:grid;grid-template-columns:.92fr 1.08fr;gap:20px;align-items:start;}
+    .question-card{background:#fff;border:1px solid var(--line);border-radius:24px;padding:22px;margin-bottom:14px;box-shadow:0 8px 26px rgba(15,23,42,.05);}
+    .question-card h4{margin:0 0 12px;font-size:17px;}
+    .scale{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}
+    .scale label{cursor:pointer;text-align:center;border:1px solid var(--line);border-radius:12px;padding:10px 8px;font-size:13px;font-weight:750;color:#475467;background:#fff;}
+    .scale input{display:none;}
+    .scale input:checked + span{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;border-color:transparent;}
+    .scale span{display:block;border-radius:10px;padding:8px 2px;}
+    .result-box{position:sticky;top:96px;background:#101a33;color:#fff;border-radius:28px;padding:26px;box-shadow:var(--shadow);}
+    .result-box h3{margin:0 0 10px;font-size:26px;}
+    .result-box p{color:rgba(255,255,255,.76);}
+    .result-grid{display:grid;gap:12px;margin:18px 0;}
+    .score-line{display:grid;grid-template-columns:150px 1fr 42px;align-items:center;gap:10px;font-size:13px;font-weight:800;}
+    .score-track{height:10px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;}
+    .score-track span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#93c5fd,#22d3ee);width:0%;transition:.35s;}
+    .notice{border-radius:18px;padding:16px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.08);font-size:14px;color:rgba(255,255,255,.82);}
+    .notice.light{background:#fff8e8;color:#7a4d00;border:1px solid #fedf89;}
+
+    .split{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;}
+    .feature-list{display:grid;gap:12px;margin-top:18px;}
+    .feature{display:flex;gap:14px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;}
+    .feature strong{display:block;margin-bottom:2px;}
+    .check{width:30px;height:30px;flex:0 0 30px;border-radius:10px;background:#ecfdf5;color:#059669;display:grid;place-items:center;font-weight:950;}
+
+    .chat-shell{background:#fff;border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow);overflow:hidden;}
+    .chat-head{background:linear-gradient(135deg,#111c33,#27356a);color:#fff;padding:18px 20px;display:flex;justify-content:space-between;gap:12px;align-items:center;}
+    .chat-head b{font-size:18px;}
+    .chat-body{height:410px;overflow:auto;padding:18px;background:linear-gradient(180deg,#f8fbff,#fff);}
+    .msg{max-width:86%;padding:12px 14px;border-radius:18px;margin:9px 0;font-size:14px;white-space:pre-line;}
+    .msg.bot{background:#eef4ff;border:1px solid #dfe8ff;color:#263050;border-bottom-left-radius:6px;}
+    .msg.user{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;margin-left:auto;border-bottom-right-radius:6px;}
+    .prompt-buttons{display:flex;gap:8px;flex-wrap:wrap;padding:12px 14px;border-top:1px solid var(--line);background:#fff;}
+    .prompt-buttons button{border:1px solid var(--line);background:#f8fafc;border-radius:999px;padding:9px 11px;font-weight:800;font-size:12px;cursor:pointer;color:#344054;}
+    .chat-input{display:grid;grid-template-columns:1fr auto;gap:10px;padding:14px;border-top:1px solid var(--line);background:#fff;}
+    .chat-input textarea{resize:none;border:1px solid var(--line);border-radius:16px;padding:12px;min-height:48px;outline:none;}
+
+    .roadmap{position:relative;display:grid;gap:16px;}
+    .step{display:grid;grid-template-columns:72px 1fr;gap:16px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:22px;padding:18px;}
+    .step-num{width:56px;height:56px;border-radius:20px;background:linear-gradient(135deg,var(--brand),var(--brand-3));display:grid;place-items:center;color:#fff;font-weight:950;font-size:20px;}
+    .step h3{margin:0 0 6px;}
+    .step p{margin:0;color:var(--muted);}
+
+    .product-board{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+    .mini{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;}
+    .mini b{font-size:28px;display:block;color:var(--brand);letter-spacing:-.04em;}
+    .mini span{display:block;color:var(--muted);font-size:14px;}
+
+    .table-wrap{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:24px;box-shadow:0 12px 34px rgba(15,23,42,.05);}
+    table{width:100%;border-collapse:collapse;min-width:820px;}
+    th,td{padding:16px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;}
+    th{background:#f8faff;color:#344054;font-size:13px;text-transform:uppercase;letter-spacing:.05em;}
+    td{color:#475467;}
+    tr:last-child td{border-bottom:0;}
+
+    .footer{background:#0f172a;color:#fff;padding:56px 0;margin-top:50px;}
+    .footer-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:24px;align-items:start;}
+    .footer p,.footer li{color:rgba(255,255,255,.72);}
+    .footer ul{margin:10px 0 0;padding-left:18px;}
+    .sources a{text-decoration:underline;text-underline-offset:3px;}
+
+    .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(15,23,42,.62);z-index:999;padding:18px;}
+    .modal.open{display:flex;}
+    .modal-card{background:#fff;border-radius:28px;max-width:720px;width:100%;padding:26px;box-shadow:0 30px 100px rgba(0,0,0,.35);max-height:88vh;overflow:auto;}
+    .modal-card h3{margin-top:0;font-size:28px;}
+    .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;}
+
+    @media(max-width:980px){
+      .hero-grid,.test-wrap,.split,.footer-grid{grid-template-columns:1fr;}
+      .cards,.product-board{grid-template-columns:repeat(2,1fr);}
+      .result-box{position:static;}
+      .menu{display:none;}
+    }
+    @media(max-width:640px){
+      .cards,.product-board,.method-grid{grid-template-columns:1fr;}
+      .scale{grid-template-columns:1fr;}
+      .score-line{grid-template-columns:1fr;}
+      .hero{padding-top:52px;}
+      .section{padding:56px 0;}
+      .hero-card-top{grid-template-columns:1fr;}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="#top" class="logo" aria-label="GiftedMind">
+        <span class="logo-mark">G</span>
+        <span>GiftedMind<br><small class="muted">проект Минина Д.Н.</small></span>
+      </a>
+      <nav class="menu" aria-label="Навигация по сайту">
+        <a href="#goals">Цели</a>
+        <a href="#methods">Методики</a>
+        <a href="#screening">Пройти</a>
+        <a href="#twice">2E</a>
+        <a href="#chat">AI-чат</a>
+        <a href="#route">Маршрут</a>
+        <a href="#product">Product</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="pill dark">Образовательный ресурс • выявление одарённости • 2E-подход</span>
+          <h1>Платформа для раннего выявления детской одарённости</h1>
+          <p class="lead">GiftedMind помогает родителям, педагогам, психологам и наставникам увидеть сильные стороны ребёнка, собрать первичную картину проявлений одарённости и не пропустить дважды одарённых детей — тех, у кого высокий потенциал может сочетаться с учебными, поведенческими или нейроразвивающими трудностями.</p>
+          <div class="hero-actions">
+            <a href="#screening" class="btn">Начать первичный скрининг</a>
+            <a href="#twice" class="btn ghost">Раздел о дважды одарённых</a>
+          </div>
+          <p style="margin-top:18px;color:rgba(255,255,255,.62);font-size:14px">Автор проекта: <b>Минин Д.Н.</b> · предмет: <b>Product Management</b> · формат: MVP образовательного веб-ресурса</p>
+        </div>
+        <div class="hero-card">
+          <div class="hero-card-top">
+            <div class="metric"><b>6</b><span>ключевых профилей одарённости</span></div>
+            <div class="metric"><b>2E</b><span>фокус на дважды одарённых детях</span></div>
+          </div>
+          <div class="diagnostic-preview">
+            <span class="pill">Демо-профиль ребёнка</span>
+            <h3 style="margin:14px 0 4px">Карта сильных сторон</h3>
+            <p class="muted" style="margin:0">После прохождения опросника пользователь получает предварительный профиль: интеллект, творчество, мотивация, социальность, лидерство и маркеры 2E.</p>
+            <div class="bars">
+              <div><b>Познавательный интерес</b><div class="bar"><span style="width:86%"></span></div></div>
+              <div><b>Креативность</b><div class="bar"><span style="width:74%"></span></div></div>
+              <div><b>Маскирование трудностей</b><div class="bar"><span style="width:61%"></span></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section compact">
+      <div class="container cards">
+        <div class="card">
+          <div class="icon">🧠</div>
+          <h3>Не только оценки</h3>
+          <p>Платформа рассматривает одарённость шире школьной успеваемости: через интерес, мышление, креативность, настойчивость, лидерство и поведение в сложных задачах.</p>
+        </div>
+        <div class="card">
+          <div class="icon">🔎</div>
+          <h3>Фокус на скрытом потенциале</h3>
+          <p>Особое внимание уделяется детям, у которых сильные способности могут скрываться за СДВГ, дислексией, РАС, тревожностью или низкой учебной организацией.</p>
+        </div>
+        <div class="card">
+          <div class="icon">🤝</div>
+          <h3>Для взрослых вокруг ребёнка</h3>
+          <p>Ресурс предназначен для родителей, педагогов, классных руководителей, школьных психологов, тьюторов, наставников секций и кружков.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="goals" class="section">
+      <div class="container">
+        <div class="section-title">
+          <span class="pill">1. Цели проекта</span>
+          <h2>Зачем нужен этот образовательный ресурс?</h2>
+          <p>Главная идея проекта — создать понятный цифровой инструмент, который помогает взрослым не «ставить диагноз», а замечать образовательный потенциал ребёнка и своевременно выбирать дальнейшие шаги поддержки.</p>
+        </div>
+        <div class="split">
+          <div class="card">
+            <h3>Проблема</h3>
+            <p>Одарённость часто воспринимается как очевидная высокая успеваемость. Из-за этого часть детей остаётся незамеченной: они могут спорить с учителем, быстро терять интерес, делать ошибки из-за невнимательности, иметь трудности письма или общения, но при этом демонстрировать необычную глубину мышления, нестандартные решения и сильную внутреннюю мотивацию.</p>
+            <div class="feature-list">
+              <div class="feature"><span class="check">✓</span><div><strong>Ранняя фиксация признаков</strong><span class="muted">Пользователь видит, какие проявления стоит наблюдать системно.</span></div></div>
+              <div class="feature"><span class="check">✓</span><div><strong>Снижение субъективности</strong><span class="muted">Оценивание переводится из «кажется» в структурированный профиль.</span></div></div>
+              <div class="feature"><span class="check">✓</span><div><strong>Поддержка 2E-детей</strong><span class="muted">Сайт показывает, что трудности и одарённость могут существовать одновременно.</span></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Целевая аудитория</h3>
+            <div class="table-wrap" style="box-shadow:none;border-radius:18px;margin-top:12px">
+              <table style="min-width:520px">
+                <thead><tr><th>Пользователь</th><th>Задача</th></tr></thead>
+                <tbody>
+                  <tr><td>Родитель</td><td>Понять, почему ребёнок «не как все», и определить, стоит ли обращаться к специалисту.</td></tr>
+                  <tr><td>Учитель</td><td>Заметить сильных учеников не только по оценкам, но и по мышлению, инициативе и творчеству.</td></tr>
+                  <tr><td>Психолог</td><td>Получить предварительный материал для беседы, наблюдения и маршрутизации.</td></tr>
+                  <tr><td>Наставник кружка</td><td>Выявить область интереса и подобрать задания повышенной сложности.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="methods" class="section" style="background:#f8faff">
+      <div class="container">
+        <div class="section-title">
+          <span class="pill">2. Методики</span>
+          <h2>Существующие подходы к выявлению одарённости</h2>
+          <p>Раздел показывает, что одарённость не определяется одним вопросом или одной оценкой. Нужна многофакторная картина: наблюдение, достижения, мотивация, творчество, интеллектуальные задачи и профессиональная диагностика.</p>
+        </div>
+
+        <div class="tabs" role="tablist">
+          <button class="tab-btn active" data-tab="m1">Модели одарённости</button>
+          <button class="tab-btn" data-tab="m2">Диагностика</button>
+          <button class="tab-btn" data-tab="m3">Наблюдение</button>
+          <button class="tab-btn" data-tab="m4">Ограничения</button>
+        </div>
+
+        <div id="m1" class="tab-panel active">
+          <div class="method-grid">
+            <article class="method">
+              <h3>Модель трёх колец Дж. Рензулли</h3>
+              <div class="badge-row"><span class="badge">способности</span><span class="badge">креативность</span><span class="badge">увлечённость задачей</span></div>
+              <p class="muted">Одарённость проявляется не как один показатель IQ, а как взаимодействие способностей выше среднего, творческого мышления и высокой включённости в деятельность.</p>
+              <ul>
+                <li>подходит для педагогического наблюдения;</li>
+                <li>помогает увидеть детей, которые не всегда являются отличниками;</li>
+                <li>делает акцент на продуктивной деятельности и проектных задачах.</li>
+              </ul>
+            </article>
+            <article class="method">
+              <h3>Множественный профиль способностей</h3>
+              <div class="badge-row"><span class="badge green">язык</span><span class="badge green">логика</span><span class="badge green">пространство</span><span class="badge green">социальность</span></div>
+              <p class="muted">В образовательной практике удобно анализировать разные сферы проявления сильных сторон: интеллектуальную, творческую, академическую, художественную, лидерскую, техническую и социальную.</p>
+              <ul>
+                <li>помогает не сводить одарённость только к математике или оценкам;</li>
+                <li>удобен для профиля интересов ребёнка;</li>
+                <li>используется как навигационная карта, а не как строгий диагноз.</li>
+              </ul>
+            </article>
+            <article class="method">
+              <h3>Психометрические тесты</h3>
+              <div class="badge-row"><span class="badge yellow">IQ</span><span class="badge yellow">WISC</span><span class="badge yellow">матрицы</span></div>
+              <p class="muted">Стандартизированные методики может проводить только подготовленный специалист. Они важны, но в случае 2E-детей их нужно трактовать осторожно: сильные и слабые индексы могут резко различаться.</p>
+              <ul>
+                <li>показывают структуру когнитивных способностей;</li>
+                <li>могут выявлять сильное рассуждение при слабой скорости обработки;</li>
+                <li>не должны быть единственным основанием для решения.</li>
+              </ul>
+            </article>
+            <article class="method">
+              <h3>Портфолио достижений</h3>
+              <div class="badge-row"><span class="badge">проекты</span><span class="badge">олимпиады</span><span class="badge">исследования</span><span class="badge">продукты</span></div>
+              <p class="muted">Портфолио фиксирует реальные продукты ребёнка: тексты, рисунки, модели, исследования, выступления, технические решения, видеоролики, идеи и самостоятельные проекты.</p>
+              <ul>
+                <li>особенно полезно для детей с нестандартным поведением;</li>
+                <li>позволяет увидеть динамику, а не разовый результат;</li>
+                <li>поддерживает индивидуальную образовательную траекторию.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+
+        <div id="m2" class="tab-panel">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Метод</th><th>Что выявляет</th><th>Кому подходит</th><th>Риск ошибки</th></tr></thead>
+              <tbody>
+                <tr><td>Опросник наблюдения</td><td>Поведенческие признаки: любознательность, вопросы, нестандартность, интерес к сложному.</td><td>Родителям, педагогам, наставникам.</td><td>Субъективность взрослого, завышение или занижение.</td></tr>
+                <tr><td>Карта интересов</td><td>Области устойчивого интереса и потенциальной специализации.</td><td>Детям от младшего школьного возраста.</td><td>Интерес может быть временным или зависеть от среды.</td></tr>
+                <tr><td>Творческие задания</td><td>Гибкость, оригинальность, вариативность решений.</td><td>Учителям, психологам, кружкам.</td><td>Нужна качественная интерпретация, не только баллы.</td></tr>
+                <tr><td>Интеллектуальные тесты</td><td>Вербальное, визуально-пространственное, логическое, рабочая память, скорость.</td><td>Только при участии специалиста.</td><td>У 2E-детей общий балл может скрывать сильные индексы.</td></tr>
+                <tr><td>Портфолио</td><td>Реальные достижения и продукты деятельности.</td><td>Для долгосрочного сопровождения.</td><td>Может зависеть от доступа к ресурсам и поддержки семьи.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="m3" class="tab-panel">
+          <div class="cards">
+            <div class="card"><div class="icon">💬</div><h3>Речь и вопросы</h3><p>Ребёнок задаёт неожиданные вопросы, быстро строит связи, любит объяснять, спорить, уточнять смысл понятий.</p></div>
+            <div class="card"><div class="icon">🧩</div><h3>Сложные задачи</h3><p>Проявляет интерес к задачам без готового алгоритма, ищет собственный путь, может раздражаться от однотипных упражнений.</p></div>
+            <div class="card"><div class="icon">🎨</div><h3>Оригинальность</h3><p>Предлагает необычные идеи, комбинирует области знаний, создаёт сюжеты, модели, конструкции, альтернативные объяснения.</p></div>
+            <div class="card"><div class="icon">⚡</div><h3>Интенсивность</h3><p>Может быть очень эмоциональным, чувствительным к несправедливости, глубоко переживать ошибки и конфликты.</p></div>
+            <div class="card"><div class="icon">🧭</div><h3>Самостоятельность</h3><p>Способен долго заниматься темой, если она действительно интересна, ищет информацию вне школьной программы.</p></div>
+            <div class="card"><div class="icon">🪞</div><h3>Неровный профиль</h3><p>У 2E-детей могут сочетаться сильные рассуждения и трудности письма, скорости, внимания, коммуникации или организации.</p></div>
+          </div>
+        </div>
+
+        <div id="m4" class="tab-panel">
+          <div class="notice light">
+            <b>Важно:</b> сайт не заменяет психолога, врача, ПМПК, нейропсихолога или полноценную диагностику. Его задача — помочь взрослому увидеть признаки, подготовиться к разговору со специалистом и собрать наблюдения.
+          </div>
+          <div class="method-grid" style="margin-top:18px">
+            <article class="method"><h3>Почему нельзя опираться только на оценки?</h3><p class="muted">Высокие оценки могут быть результатом дисциплины, а не одарённости. Низкие оценки могут быть связаны не с отсутствием способностей, а с тревожностью, дислексией, СДВГ, РАС, перегрузкой или конфликтом с форматом обучения.</p></article>
+            <article class="method"><h3>Почему один тест недостаточен?</h3><p class="muted">Одарённость проявляется в разных контекстах. Один результат может зависеть от усталости, мотивации, языка инструкции, скорости, сенсорной нагрузки и эмоционального состояния ребёнка.</p></article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screening" class="section">
+      <div class="container">
+        <div class="section-title">
+          <span class="pill">3. Пройти и узнать</span>
+          <h2>Интерактивный первичный скрининг</h2>
+          <p>Ответьте на вопросы по шкале от 1 до 5. Результат сформирует предварительную карту признаков. Это не диагноз, а ориентир для дальнейшего наблюдения.</p>
+        </div>
+        <div class="test-wrap">
+          <form id="giftedForm" aria-label="Опросник одарённости">
+            <div id="questions"></div>
+            <button type="button" class="btn" onclick="calculateProfile()">Показать результат</button>
+            <button type="button" class="btn secondary" onclick="resetProfile()">Сбросить</button>
+          </form>
+          <aside class="result-box">
+            <h3>Результат профиля</h3>
+            <p>После расчёта здесь появится карта выраженности признаков и рекомендации по следующим шагам.</p>
+            <div class="result-grid">
+              <div class="score-line"><span>Интеллект</span><div class="score-track"><span id="s-intellect"></span></div><b id="v-intellect">0</b></div>
+              <div class="score-line"><span>Креативность</span><div class="score-track"><span id="s-creative"></span></div><b id="v-creative">0</b></div>
+              <div class="score-line"><span>Мотивация</span><div class="score-track"><span id="s-motivation"></span></div><b id="v-motivation">0</b></div>
+              <div class="score-line"><span>Социальность</span><div class="score-track"><span id="s-social"></span></div><b id="v-social">0</b></div>
+              <div class="score-line"><span>2E-маркеры</span><div class="score-track"><span id="s-2e"></span></div><b id="v-2e">0</b></div>
+            </div>
+            <div id="profileText" class="notice">Заполните опросник и нажмите «Показать результат».</div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section id="twice" class="section" style="background:#101a33;color:#fff">
+      <div class="container">
+        <div class="section-title">
+          <span class="pill dark">4. Дважды одарённые дети</span>
+          <h2>Когда высокий потенциал сочетается с трудностями</h2>
+          <p style="color:rgba(255,255,255,.72)">Дважды одарённые дети, или 2E, могут одновременно демонстрировать высокий интеллект, творческое мышление, глубокие интересы и трудности обучения, внимания, письма, коммуникации, сенсорной регуляции или эмоциональной саморегуляции.</p>
+        </div>
+        <div class="split">
+          <div class="card" style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:#fff">
+            <h3>Почему их трудно заметить?</h3>
+            <div class="feature-list">
+              <div class="feature" style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.12)"><span class="check">1</span><div><strong>Способности маскируют трудности</strong><span style="color:rgba(255,255,255,.7)">Ребёнок компенсирует проблемы письма, внимания или организации за счёт высокого интеллекта.</span></div></div>
+              <div class="feature" style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.12)"><span class="check">2</span><div><strong>Трудности маскируют способности</strong><span style="color:rgba(255,255,255,.7)">Учителя видят ошибки, забывчивость или поведение, но не замечают глубину мышления.</span></div></div>
+              <div class="feature" style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.12)"><span class="check">3</span><div><strong>Профиль ребёнка неровный</strong><span style="color:rgba(255,255,255,.7)">Он может решать сложные задачи устно, но проваливать письменные работы или тайминг.</span></div></div>
+            </div>
+          </div>
+          <div class="card" style="background:#fff;color:var(--ink)">
+            <h3>Типичные сигналы 2E</h3>
+            <div class="badge-row"><span class="badge red">не диагноз</span><span class="badge yellow">повод наблюдать</span><span class="badge green">нужна поддержка</span></div>
+            <ul style="margin-top:14px;color:#475467">
+              <li>очень сложная речь и идеи при слабой письменной работе;</li>
+              <li>глубокие знания в узкой теме и трудности с рутинными заданиями;</li>
+              <li>быстрые выводы, но медленное оформление ответа;</li>
+              <li>креативность и оригинальность при низкой организованности;</li>
+              <li>чувствительность к шуму, критике, несправедливости;</li>
+              <li>резкие перепады результата: «гениально» в одном задании и «не выполнено» в другом.</li>
+            </ul>
+            <button class="btn" onclick="openModal('2eChecklist')">Открыть чек-лист 2E</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="chat" class="section">
+      <div class="container">
+        <div class="section-title">
+          <span class="pill">5. AI-чат и подсказки</span>
+          <h2>Диалоговый помощник для первичного анализа</h2>
+          <p>В учебной версии сайта встроен демонстрационный чат. Он не подключён к реальному API, но имитирует логику вопросов, которые пользователь может задать ChatGPT для анализа признаков одарённости и 2E-профиля.</p>
+        </div>
+        <div class="split">
+          <div class="chat-shell">
+            <div class="chat-head">
+              <b>AI-навигатор GiftedMind</b>
+              <span class="badge" style="background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.2)">demo</span>
+            </div>
+            <div id="chatBody" class="chat-body"></div>
+            <div class="prompt-buttons">
+              <button onclick="quickPrompt('Ребёнок решает сложные задачи, но плохо пишет и не успевает на контрольных. Это может быть 2E?')">2E: сильный ум, слабое письмо</button>
+              <button onclick="quickPrompt('Какие вопросы задать родителю, чтобы понять признаки одарённости?')">Вопросы родителю</button>
+              <button onclick="quickPrompt('Как отличить одарённость от просто хорошей успеваемости?')">Одарённость и оценки</button>
+              <button onclick="quickPrompt('Составь маршрут наблюдения за ребёнком на 2 недели.')">Маршрут на 2 недели</button>
+            </div>
+            <div class="chat-input">
+              <textarea id="chatInput" placeholder="Опишите ситуацию: возраст ребёнка, сильные стороны, трудности, примеры поведения..."></textarea>
+              <button class="btn small" onclick="sendChat()">Отправить</button>
+            </div>
+          </div>
+          <div>
+            <div class="card">
+              <h3>Готовые промпты для настоящего ChatGPT</h3>
+              <p class="muted">Эти вопросы можно скопировать и использовать в реальном чате со специалистом или AI-помощником.</p>
+              <div class="feature-list">
+                <div class="feature"><span class="check">?</span><div><strong>Промпт 1</strong><span class="muted">«Проанализируй описание ребёнка и выдели признаки интеллектуальной, творческой и академической одарённости. Не ставь диагноз, а предложи вопросы для уточнения».</span></div></div>
+                <div class="feature"><span class="check">?</span><div><strong>Промпт 2</strong><span class="muted">«Составь чек-лист наблюдения за возможной дважды одарённостью: сильные стороны, трудности, маскирование, школьные условия».</span></div></div>
+                <div class="feature"><span class="check">?</span><div><strong>Промпт 3</strong><span class="muted">«Предложи образовательный маршрут поддержки для ребёнка с высоким интересом к науке, но трудностями организации и письма».</span></div></div>
+              </div>
+            </div>
+            <div class="notice light" style="margin-top:16px">
+             
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="route" class="section" style="background:#f8faff">
+      <div class="container">
+        <div class="section-title">
+          <span class="pill">6. Маршрут сопровождения</span>
+          <h2>Что делать после первичного скрининга?</h2>
+          <p>Сайт не заканчивается тестом. Он предлагает понятную последовательность действий для семьи и школы.</p>
+        </div>
+        <div class="roadmap">
+          <div class="step"><div class="step-num">1</div><div><h3>Собрать наблюдения</h3><p>Записать конкретные примеры: вопросы ребёнка, интересы, необычные решения, трудности, ситуации успеха и перегрузки.</p></div></div>
+          <div class="step"><div class="step-num">2</div><div><h3>Проверить разные контексты</h3><p>Сравнить проявления дома, в школе, на кружках, в свободной игре, в проектной работе и при общении со сверстниками.</p></div></div>
+          <div class="step"><div class="step-num">3</div><div><h3>Сформировать гипотезу</h3><p>Определить, что выражено сильнее: академическая одарённость, творческая, техническая, лидерская, художественная, исследовательская или 2E-профиль.</p></div></div>
+          <div class="step"><div class="step-num">4</div><div><h3>Обсудить со специалистом</h3><p>При выраженных трудностях внимания, письма, чтения, коммуникации, тревожности или поведения обратиться к психологу, нейропсихологу, дефектологу или врачу.</p></div></div>
+          <div class="step"><div class="step-num">5</div><div><h3>Создать индивидуальный план</h3><p>Добавить задания повышенной сложности, проектную деятельность, поддержку слабых зон, гибкие формы ответа и регулярную обратную связь.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="product" class="section">
+      <div class="container">
+        <div class="section-title">
+          <span class="pill">7. Product Management</span>
+          <h2>Продуктовая логика проекта</h2>
+          <p>Этот блок показывает, что сайт разработан не просто как информационная страница, а как образовательный продукт с аудиторией, ценностью, гипотезами и этапами развития.</p>
+        </div>
+        <div class="product-board">
+          <div class="mini"><b>JTBD</b><span>«Когда я вижу необычное поведение ребёнка, я хочу понять, является ли это признаком потенциала или поводом для поддержки».</span></div>
+          <div class="mini"><b>MVP</b><span>Лендинг, методики, интерактивный скрининг, 2E-раздел, AI-подсказки, маршрут действий.</span></div>
+          <div class="mini"><b>KPI</b><span>Прохождение опросника, скачивание рекомендаций, повторное посещение, обращение к маршруту.</span></div>
+          <div class="mini"><b>Value</b><span>Понимание сильных сторон ребёнка и снижение риска пропустить скрытую одарённость.</span></div>
+        </div>
+        <div class="table-wrap" style="margin-top:24px">
+          <table>
+            <thead><tr><th>Элемент продукта</th><th>Описание</th><th>Пользовательская ценность</th></tr></thead>
+            <tbody>
+              <tr><td>Главная страница</td><td>Объясняет проблему, аудиторию и назначение ресурса.</td><td>Пользователь быстро понимает, зачем сайт нужен именно ему.</td></tr>
+              <tr><td>Методики</td><td>Показывают существующие подходы: модели одарённости, наблюдение, портфолио, тесты.</td><td>Формируется доверие к продукту и образовательная база.</td></tr>
+              <tr><td>Скрининг</td><td>Интерактивный опросник с расчётом профиля.</td><td>Пользователь получает персонализированный предварительный результат.</td></tr>
+              <tr><td>2E-раздел</td><td>Раскрывает тему дважды одарённых детей и механизмы маскирования.</td><td>Снижает риск ошибочно считать ребёнка «ленивым» или «проблемным».</td></tr>
+              <tr><td>AI-чат</td><td>Помогает формулировать вопросы, анализировать ситуацию и выбирать следующий шаг.</td><td>Диалоговый формат делает ресурс живым и удобным.</td></tr>
+              <tr><td>Маршрут</td><td>Дает последовательность действий после прохождения теста.</td><td>Пользователь не остаётся один с результатом.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section compact" style="background:#eef4ff">
+      <div class="container split">
+        <div class="card">
+          <h3>Следующие версии продукта</h3>
+          <ul style="color:#475467">
+            <li>личный кабинет родителя и педагога;</li>
+            <li>сохранение динамики наблюдений;</li>
+            <li>отдельные опросники для разных возрастов;</li>
+            <li>автоматический PDF-отчёт;</li>
+            <li>база заданий для развития сильных сторон;</li>
+            <li>реальное подключение AI через защищённый backend;</li>
+            <li>раздел для школьного психолога и тьютора.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Этические принципы</h3>
+          <ul style="color:#475467">
+            <li>не навешивать ярлыки на ребёнка;</li>
+            <li>не заменять специалиста автоматическим тестом;</li>
+            <li>анализировать сильные стороны вместе с трудностями;</li>
+            <li>учитывать контекст семьи, школы и доступных возможностей;</li>
+            <li>использовать данные только для помощи ребёнку.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div>
+        <div class="logo"><span class="logo-mark">G</span><span>GiftedMind<br><small>образовательный ресурс</small></span></div>
+        <p>Учебный проект по предмету Product Management. Автор: Минин Д.Н. Тема: цифровой образовательный ресурс для первичного выявления признаков одарённости, включая дважды одарённых детей.</p>
+      </div>
+      <div class="sources">
+        <b>Источники для теоретической базы:</b>
+        <ul>
+          <li><a href="https://gifted.uconn.edu/schoolwide-enrichment-model/three-ring_conception_of_giftedness/" target="_blank" rel="noreferrer">Renzulli: Three-Ring Conception of Giftedness</a></li>
+          <li><a href="https://www.nagc.org/news/twice-exceptionality" target="_blank" rel="noreferrer">NAGC: Twice Exceptionality</a></li>
+          <li><a href="https://www.nagc.org/news/use-of-the-wisc-v-for-gifted-and-twice-exceptional-identification" target="_blank" rel="noreferrer">NAGC: WISC-V for Gifted and Twice Exceptional Identification</a></li>
+          <li><a href="https://www.davidsongifted.org/gifted-blog/twice-exceptional-definition-characteristics-identification/" target="_blank" rel="noreferrer">Davidson Institute: Twice Exceptional Definition, Characteristics & Identification</a></li>
+          <li><a href="https://dyslexiaida.org/gifted-and-dyslexic-identifying-and-instructing-the-twice-exceptional-student/" target="_blank" rel="noreferrer">International Dyslexia Association: Gifted and Dyslexic</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <div id="modal" class="modal" onclick="closeModal(event)">
+    <div class="modal-card" role="dialog" aria-modal="true" onclick="event.stopPropagation()">
+      <div id="modalContent"></div>
+      <div class="modal-actions"><button class="btn secondary" onclick="document.getElementById('modal').classList.remove('open')">Закрыть</button></div>
+    </div>
+  </div>
+
+  <script>
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    tabButtons.forEach(btn => btn.addEventListener('click', () => {
+      tabButtons.forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    }));
+
+    const questionsData = [
+      {id:'q1', cat:'intellect', text:'Ребёнок быстро понимает новые идеи и часто опережает объяснение взрослого.'},
+      {id:'q2', cat:'intellect', text:'Задаёт глубокие вопросы, которые выходят за рамки возраста или школьной темы.'},
+      {id:'q3', cat:'intellect', text:'Легко замечает закономерности, связи, причины и скрытые отношения между фактами.'},
+      {id:'q4', cat:'creative', text:'Предлагает необычные способы решения задач и не любит единственный «правильный» шаблон.'},
+      {id:'q5', cat:'creative', text:'Придумывает истории, конструкции, гипотезы, проекты или оригинальные объяснения.'},
+      {id:'q6', cat:'creative', text:'Комбинирует знания из разных областей: наука, искусство, техника, история, игры.'},
+      {id:'q7', cat:'motivation', text:'Может долго заниматься интересующей темой без внешнего принуждения.'},
+      {id:'q8', cat:'motivation', text:'Стремится улучшить результат, возвращается к сложной задаче после неудачи.'},
+      {id:'q9', cat:'motivation', text:'Скучает на простых заданиях, но оживляется при сложных, исследовательских или проектных задачах.'},
+      {id:'q10', cat:'social', text:'Проявляет лидерство, убеждает других, организует игру, проект или обсуждение.'},
+      {id:'q11', cat:'social', text:'Остро реагирует на несправедливость, противоречия и нелогичные правила.'},
+      {id:'q12', cat:'social', text:'Лучше общается со старшими детьми или взрослыми, чем с ровесниками.'},
+      {id:'q13', cat:'twice', text:'Есть резкий разрыв: сильные устные ответы, но слабые письменные работы или медленный темп.'},
+      {id:'q14', cat:'twice', text:'Ребёнок многое понимает, но часто забывает инструкции, теряет вещи, не успевает оформить ответ.'},
+      {id:'q15', cat:'twice', text:'Ошибки в чтении, письме, внимании или поведении мешают показать реальные способности.'},
+      {id:'q16', cat:'twice', text:'В школе результат нестабилен: от очень сильных идей до невыполненных заданий.'},
+      {id:'q17', cat:'twice', text:'Повышенная чувствительность к шуму, критике, прикосновениям, перегрузке или резкой смене планов.'},
+      {id:'q18', cat:'motivation', text:'Самостоятельно ищет информацию: видео, книги, статьи, эксперименты, энциклопедии, курсы.'},
+      {id:'q19', cat:'creative', text:'Любит спорить с условием задачи, менять правила, искать альтернативные версии.'},
+      {id:'q20', cat:'intellect', text:'Может объяснять сложные вещи простыми словами или видеть ошибку в рассуждении взрослого.'}
+    ];
+
+    const questionsContainer = document.getElementById('questions');
+    questionsData.forEach((q, index) => {
+      const card = document.createElement('div');
+      card.className = 'question-card';
+      card.innerHTML = `
+        <h4>${index + 1}. ${q.text}</h4>
+        <div class="scale" role="radiogroup" aria-label="${q.text}">
+          ${[1,2,3,4,5].map(n => `
+            <label><input type="radio" name="${q.id}" value="${n}" data-cat="${q.cat}"><span>${n}</span></label>
+          `).join('')}
+        </div>
+      `;
+      questionsContainer.appendChild(card);
+    });
+
+    function calculateProfile(){
+      const categories = {intellect:0, creative:0, motivation:0, social:0, twice:0};
+      const counts = {intellect:0, creative:0, motivation:0, social:0, twice:0};
+      let answered = 0;
+      questionsData.forEach(q => {
+        const checked = document.querySelector(`input[name="${q.id}"]:checked`);
+        if(checked){
+          categories[q.cat] += Number(checked.value);
+          counts[q.cat] += 1;
+          answered++;
+        }
+      });
+      if(answered < questionsData.length){
+        alert('Пожалуйста, ответьте на все вопросы. Это нужно для корректной карты профиля.');
+        return;
+      }
+      const percents = {};
+      Object.keys(categories).forEach(cat => {
+        percents[cat] = Math.round((categories[cat] / (counts[cat] * 5)) * 100);
+      });
+      setScore('intellect', percents.intellect);
+      setScore('creative', percents.creative);
+      setScore('motivation', percents.motivation);
+      setScore('social', percents.social);
+      setScore('2e', percents.twice);
+
+      let level = 'умеренно выраженный';
+      const avgGift = Math.round((percents.intellect + percents.creative + percents.motivation + percents.social) / 4);
+      if(avgGift >= 76) level = 'ярко выраженный';
+      else if(avgGift < 45) level = 'слабо выраженный или пока недостаточно проявленный';
+
+      let twiceText = '';
+      if(percents.twice >= 70){
+        twiceText = 'При этом заметны сильные 2E-маркеры: способности могут сочетаться с трудностями письма, внимания, организации, темпа или саморегуляции. Рекомендуется собрать примеры и обсудить ситуацию со школьным психологом или профильным специалистом.';
+      } else if(percents.twice >= 45){
+        twiceText = 'Есть отдельные признаки неровного профиля. Стоит понаблюдать, в каких условиях ребёнок раскрывается лучше, а где возникают трудности.';
+      } else {
+        twiceText = 'Выраженных 2E-маркеров по этому опроснику немного, но это не исключает необходимости наблюдения, если взрослые видят реальные трудности.';
+      }
+
+      const strengths = [];
+      if(percents.intellect >= 70) strengths.push('интеллектуальная одарённость');
+      if(percents.creative >= 70) strengths.push('творческая одарённость');
+      if(percents.motivation >= 70) strengths.push('исследовательская мотивация');
+      if(percents.social >= 70) strengths.push('социально-лидерский потенциал');
+      const strengthText = strengths.length ? strengths.join(', ') : 'профиль требует дополнительного наблюдения в разных ситуациях';
+
+      document.getElementById('profileText').innerHTML = `
+        <b>Предварительный вывод:</b> общий профиль одарённости — <b>${level}</b>.<br><br>
+        Наиболее вероятные зоны проявления: <b>${strengthText}</b>.<br><br>
+        ${twiceText}<br><br>
+        <b>Следующий шаг:</b> сохраните конкретные примеры поведения ребёнка за 2 недели: вопросы, проекты, трудности, реакции на сложные задания и ситуации перегрузки.
+      `;
+    }
+
+    function setScore(id, val){
+      document.getElementById('s-' + id).style.width = val + '%';
+      document.getElementById('v-' + id).textContent = val;
+    }
+
+    function resetProfile(){
+      document.getElementById('giftedForm').reset();
+      ['intellect','creative','motivation','social','2e'].forEach(id => setScore(id,0));
+      document.getElementById('profileText').textContent = 'Заполните опросник и нажмите «Показать результат».';
+    }
+
+    const chatBody = document.getElementById('chatBody');
+    const initialBot = 'Здравствуйте! Я AI-навигатор GiftedMind. Опишите ребёнка: возраст, сильные стороны, трудности, интересы, школьные ситуации и примеры поведения. Я помогу сформулировать гипотезы, вопросы для наблюдения и следующий шаг без постановки диагноза.';
+    addMsg(initialBot, 'bot');
+
+    function addMsg(text, type){
+      const div = document.createElement('div');
+      div.className = 'msg ' + type;
+      div.textContent = text;
+      chatBody.appendChild(div);
+      chatBody.scrollTop = chatBody.scrollHeight;
+    }
+    function quickPrompt(text){
+      document.getElementById('chatInput').value = text;
+      sendChat();
+    }
+    function sendChat(){
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if(!text) return;
+      addMsg(text, 'user');
+      input.value = '';
+      setTimeout(() => addMsg(generateBotAnswer(text), 'bot'), 250);
+    }
+    function generateBotAnswer(text){
+      const lower = text.toLowerCase();
+      if(lower.includes('пись') || lower.includes('контроль') || lower.includes('успевает') || lower.includes('2e')){
+        return 'В описании есть возможная 2E-гипотеза: высокий уровень рассуждения может сочетаться с трудностями письма, скорости, внимания или организации. Что уточнить:\n1) В каких заданиях ребёнок показывает сильные идеи?\n2) Что именно мешает: темп, почерк, чтение, внимание, тревога, инструкция?\n3) Есть ли разрыв между устными и письменными ответами?\n4) Помогают ли альтернативные формы ответа: устно, схема, проект, презентация?\nСледующий шаг: собрать 5–7 конкретных примеров и обсудить со специалистом.';
+      }
+      if(lower.includes('родител')){
+        return 'Вопросы родителю:\n1) Чем ребёнок интересуется сам, без принуждения?\n2) Какие темы он изучает глубже школьной программы?\n3) В каких ситуациях он удивляет взрослых?\n4) Где возникают трудности: письмо, чтение, внимание, эмоции, общение, организация?\n5) Есть ли резкий контраст между сильными идеями и школьным результатом?\n6) Как ребёнок реагирует на сложные задачи и ошибки?';
+      }
+      if(lower.includes('оцен') || lower.includes('успеваем')){
+        return 'Одарённость нельзя сводить к оценкам. Отличник может быть дисциплинированным, но не обязательно одарённым. Одарённый ребёнок может иметь средние оценки из-за скуки, тревожности, 2E-трудностей или конфликта с форматом заданий. Лучше смотреть на глубину вопросов, скорость понимания, оригинальность решений, устойчивый интерес, самостоятельные проекты и способность работать со сложностью.';
+      }
+      if(lower.includes('2 недели') || lower.includes('маршрут')){
+        return 'Маршрут наблюдения на 2 недели:\nДни 1–3: фиксируйте вопросы ребёнка и темы, к которым он возвращается.\nДни 4–6: дайте одну сложную открытую задачу и посмотрите на стратегию.\nДни 7–9: сравните устный, письменный и творческий формат ответа.\nДни 10–12: отметьте трудности: внимание, темп, письмо, эмоции, общение.\nДни 13–14: составьте карту: сильные стороны, барьеры, условия успеха, вопросы специалисту.';
+      }
+      return 'Я бы предложил анализировать ситуацию по четырём блокам:\n1) Сильные стороны: что ребёнок делает глубже, быстрее или оригинальнее сверстников?\n2) Мотивация: что он изучает сам и где проявляет настойчивость?\n3) Барьеры: что мешает показать результат — темп, внимание, письмо, тревожность, коммуникация?\n4) Контекст: дома, в школе и на кружках ребёнок проявляется одинаково или по-разному?\nОпишите 2–3 конкретных эпизода, и гипотеза станет точнее.';
+    }
+
+    function openModal(type){
+      const modal = document.getElementById('modal');
+      const content = document.getElementById('modalContent');
+      if(type === '2eChecklist'){
+        content.innerHTML = `
+          <h3>Чек-лист наблюдения за возможной дважды одарённостью</h3>
+          <p class="muted">Отметьте не общие впечатления, а конкретные примеры поведения ребёнка.</p>
+          <div class="table-wrap" style="box-shadow:none">
+            <table style="min-width:620px">
+              <thead><tr><th>Блок</th><th>Что наблюдать</th><th>Пример записи</th></tr></thead>
+              <tbody>
+                <tr><td>Сильная сторона</td><td>Глубокие вопросы, быстрые выводы, необычные идеи, сильная память, сложная речь.</td><td>«Сам объяснил причину исторического события через экономику и географию».</td></tr>
+                <tr><td>Трудность</td><td>Письмо, чтение, внимание, темп, организация, сенсорная перегрузка, коммуникация.</td><td>«Устно отвечает блестяще, но письменный ответ не успевает закончить».</td></tr>
+                <tr><td>Маскирование</td><td>Способность компенсирует трудность или трудность закрывает способность.</td><td>«Из-за ошибок в тетради учитель не видит глубину рассуждения».</td></tr>
+                <tr><td>Условия успеха</td><td>Когда ребёнок раскрывается: проект, устный ответ, схема, тишина, выбор темы.</td><td>«Лучше работает, когда можно сделать презентацию вместо длинного текста».</td></tr>
+                <tr><td>Следующий шаг</td><td>К кому обратиться и какие данные показать.</td><td>«Собрать работы, примеры, результаты, наблюдения за 2 недели».</td></tr>
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+      modal.classList.add('open');
+    }
+    function closeModal(event){
+      if(event.target.id === 'modal') event.target.classList.remove('open');
+    }
+  </script>
+</body>
+</html>
